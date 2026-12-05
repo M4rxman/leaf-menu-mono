@@ -41,7 +41,7 @@ routes = [{ pattern = "chillymenu.party/admin/*", zone_name = "chillymenu.party"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "chilly-menu-prod-eu"
-database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+database_id = "65cd4e47-50d0-46f5-91f1-fb31fcb07211"
 migrations_dir = "../../packages/shared/migrations"
 
 [[env.production.r2_buckets]]
