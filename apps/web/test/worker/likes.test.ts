@@ -69,7 +69,9 @@ describe('PUT /api/likes/{id}', () => {
 
   test('a tampered or foreign-secret cookie is treated as no cookie: a new device is issued', async () => {
     const cookie = await likeAsNewDevice()
-    const forged = cookie.replace(/.$/, c => (c === 'A' ? 'B' : 'A'))
+    // Flip the signature's FIRST char: the last of 43 base64 chars holds 2 padding bits, so A<->B there can decode to the
+    // same bytes (a valid signature, flaky 1 in 16).
+    const forged = cookie.replace(/\.(.)/, (_, c: string) => `.${c === 'A' ? 'B' : 'A'}`)
     const res = await call('/api/likes/7', { method: 'PUT', cookie: forged })
     expect(res.status).toBe(200)
     expect(cookieOf(res)).not.toBe(forged)
