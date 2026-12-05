@@ -11,7 +11,9 @@ on:
 #   CLOUDFLARE_API_TOKEN   environment secret. Cloudflare "Edit Cloudflare Workers" template + D1 Edit, scoped to the
 #                          zone/resources of that environment (ideally a separate token per environment).
 #   CLOUDFLARE_ACCOUNT_ID  environment secret.
-#   DEVICE_SECRET          Worker secret on chilly-menu(-production), NOT a GitHub secret (the app reads it at runtime):
+#   SMOKE_KEY              environment secret, random string. The smoke test sends it as `x-smoke-key`; the zone's WAF
+#                          has a skip rule for that header (else it answers 403 to the runner). Same value in both places.
+#   DEVICE_SECRET         Worker secret on chilly-menu(-production), NOT a GitHub secret (the app reads it at runtime):
 #                          cd apps/web && npx wrangler secret put DEVICE_SECRET --env <staging|production>
 #   PASSWORD_PEPPER        Worker secret on chilly-cms(-production):
 #                          cd apps/cms && npx wrangler secret put PASSWORD_PEPPER --env <staging|production>
@@ -124,4 +126,6 @@ jobs:
         working-directory: apps/cms
 
       - name: Smoke test
+        env:
+          SMOKE_KEY: ${{ secrets.SMOKE_KEY }}
         run: bash .github/scripts/smoke.sh "${{ needs.target.outputs.url }}"
