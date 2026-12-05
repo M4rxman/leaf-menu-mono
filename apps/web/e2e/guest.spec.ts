@@ -10,13 +10,27 @@ const dish = (page: Page, id: number) => ({
 })
 const countOf = async (page: Page, id: number) => Number(await dish(page, id).count.textContent())
 
-// fixme: GET /q/{code} is not implemented yet (issue #18). Remove the fixme in the PR that adds it.
-test.fixme('scan: the permanent QR link lands on the menu in the guest language', async ({ page }) => {
+test('scan: the permanent QR link lands on the menu in the guest language', async ({ page }) => {
   await page.goto('/q/cs7k2m')
   await expect(page).toHaveURL(/\/r\/demo\/pt$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Casa Strega')
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7) // seven categories
+})
+
+// /r/{slug} is a server redirect, not a Vue page: a client-side NuxtLink would flash the 404 page first.
+test('landing: "See a live menu" goes to the menu without ever showing the 404 page', async ({ page }) => {
+  // sessionStorage survives the full reload that follows the flash
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.innerText.includes('Page not found')) sessionStorage.setItem('saw404', '1')
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'See a live menu' }).first().click()
+  await page.waitForURL(/\/r\/demo\/(pt|en)$/)
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => sessionStorage.getItem('saw404'))).toBeNull()
 })
 
 test.describe('English browser', () => {
