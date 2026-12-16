@@ -1,0 +1,36 @@
+{
+  // JSONC: fallow reads the comments. Every entry below says why it exists; delete it when the reason goes away.
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "workspaces": { "patterns": ["apps/*", "packages/*"] },
+
+  // Loaded by @nuxtjs/i18n by convention, never imported.
+  "entry": ["apps/web/i18n/i18n.config.ts"],
+
+  // Used outside the import graph: Nuxt Icon bundles the collection at build time, `nuxt typecheck` runs vue-tsc,
+  // and the CSS `@import "tailwindcss"` resolves through @nuxt/ui.
+  "ignoreDependencies": ["@iconify-json/lucide", "vue-tsc", "tailwindcss"],
+
+  "duplicates": {
+    // Each app's composition root repeats the small env()/db() helpers on purpose (CLAUDE.md: container.ts is the only
+    // place that touches bindings, and the two Workers are deployed separately).
+    "ignore": ["apps/*/server/utils/container.ts"]
+  },
+
+  "health": {
+    // Test code is not product code: its helpers (`call`, `signIn`) are not worth a complexity budget.
+    "ignore": ["**/test/**", "**/e2e/**"],
+    "thresholdOverrides": [
+      {
+        // Thin API handlers are exercised by the workerd tests (apps/*/test/worker), which fallow cannot measure, so
+        // their CRAP looks like "no coverage". Visible under a higher ceiling instead of hidden.
+        "files": ["apps/*/server/api/**", "apps/*/server/error-handler.ts"],
+        "maxCrap": 120,
+        "reason": "covered by workerd tests that produce no Istanbul data"
+      }
+    ]
+  },
+
+  "rules": {
+    "unused-dependencies": "warn"
+  }
+}
